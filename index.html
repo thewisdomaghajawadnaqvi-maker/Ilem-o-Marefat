@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Islamic App</title>
+<meta name="claude:search" content="Free Islamic app in Hinglish with daily namaz times, prayer alarms, Quran surahs, hadees, and personal images and videos. Works in any browser.">
+<style>
+:root{--bg:#f6f8f5;--card:#ffffff;--text:#1d2a22;--muted:#5d6e63;--accent:#1f7a4d;--accent2:#c9a227;--line:#dfe7e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1812;--card:#17241c;--text:#e7f0ea;--muted:#9bb0a2;--accent:#3fbf82;--accent2:#e2bd4b;--line:#263a2d;}}
+:root[data-theme="dark"]{--bg:#0f1812;--card:#17241c;--text:#e7f0ea;--muted:#9bb0a2;--accent:#3fbf82;--accent2:#e2bd4b;--line:#263a2d;}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+header{background:var(--accent);color:#fff;padding:18px 16px;text-align:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header h1{margin:0;font-size:1.4rem}
+header small{opacity:.9}
+nav{display:flex;overflow-x:auto;gap:6px;padding:10px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:4}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--text);padding:8px 14px;border-radius:20px;cursor:pointer;font-size:.92rem}
+nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{max-width:720px;margin:0 auto;padding:16px}
+section.tab{display:none}
+section.tab.show{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:1.15rem;color:var(--accent)}
+.big{font-size:2rem;font-weight:700;text-align:center;margin:6px 0}
+.center{text-align:center}
+.muted{color:var(--muted);font-size:.9rem}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 6px;border-bottom:1px solid var(--line)}
+td.r{text-align:right;font-weight:600}
+tr.next td{color:var(--accent);font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+input,select{padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:1rem}
+button.btn{background:var(--accent);color:#fff;border:0;padding:9px 16px;border-radius:10px;cursor:pointer;font-size:.95rem}
+button.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button.btn.del{background:#b03a2e}
+.arabic{font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;font-size:1.6rem;direction:rtl;text-align:right;line-height:2.2}
+.trans{font-size:1rem;color:var(--text);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid img,.grid video{width:100%;border-radius:10px;display:block}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.alert-box{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--accent2);color:#1d1d1d;padding:14px 18px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);display:none;z-index:20;max-width:92%;text-align:center}
+.alert-box button{margin-top:8px}
+a.link{color:var(--accent)}
+#tab-media > .card:nth-child(1), #tab-media > .card:nth-child(3){display:none !important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Islamic App</h1>
+  <small id="today"></small>
+</header>
+<nav>
+  <button class="active" data-tab="namaz">Namaz Time</button>
+  <button data-tab="alarm">Alarm</button>
+  <button data-tab="quran">Quran</button>
+  <button data-tab="hadees">Hadees</button>
+  <button data-tab="media">Image / Video</button>
+</nav>
+
+<main>
+  <!-- NAMAZ TIME -->
+  <section class="tab show" id="tab-namaz">
+    <div class="card center">
+      <div class="muted" id="loc">Location: Karachi (default)</div>
+      <div class="row center" style="justify-content:center">
+        <button class="btn ghost" id="geoBtn">Meri location use karein</button>
+        <select id="methodSel"><option value="shia">Shia (Jafari)</option><option value="sunni">Sunni (MWL)</option></select>
+      </div>
+      <div class="muted">Agla namaz</div>
+      <div class="big" id="nextName">--</div>
+      <div class="muted" id="countdown"></div>
+    </div>
+    <div class="card">
+      <h2>Aaj ke namaz ke waqt</h2>
+      <table id="ptable"></table>
+      <p class="muted" style="margin-top:10px">Ye waqt approximate hain. Shia (Jafari) mein Fajr 16 aur Isha 14 degree par, Maghrib sooraj doobne par, aur Asr mein saaya (shadow) ek asl ke barabar liya jata hai. Sahi waqt ke liye apne marja ka calendar ya masjid ka timetable dekhein.</p>
+    </div>
+  </section>
+
+  <!-- ALARM -->
+  <section class="tab" id="tab-alarm">
+    <div class="card">
+      <h2>Namaz ke alarm</h2>
+      <p class="muted">Alarm chalu karne ke liye ek baar "Sound on" dabayein.</p>
+      <div class="row"><button class="btn" id="soundBtn">Sound on karein</button>
+      <button class="btn ghost" id="testBtn">Test beep</button></div>
+      <div id="prayerAlarms"></div>
+    </div>
+    <div class="card">
+      <h2>Apna alarm lagayein</h2>
+      <div class="row">
+        <input type="time" id="newTime">
+        <input type="text" id="newLabel" placeholder="Label (jaise Tahajjud)" maxlength="40">
+        <button class="btn" id="addAlarm">Add</button>
+      </div>
+      <div id="customList"></div>
+    </div>
+  </section>
+
+  <!-- QURAN -->
+  <section class="tab" id="tab-quran">
+    <div class="card">
+      <h2>Surah chunein</h2>
+      <select id="surahSel" style="width:100%"></select>
+    </div>
+    <div class="card" id="surahView"></div>
+    <p class="muted center">Arabic matn ko kisi chhapi hui Mushaf se bhi milaayein. Translation ek saral maafi hai.</p>
+  </section>
+
+  <!-- HADEES -->
+  <section class="tab" id="tab-hadees">
+    <div class="card">
+      <h2>Hadees</h2>
+      <div id="hadeesList"></div>
+    </div>
+    <p class="muted center">Hadees ko authentic kitaabon (Bukhari, Muslim, Tirmizi, Abu Dawood, Nasai, Ibn Majah) se verify karein.</p>
+  </section>
+
+  <!-- MEDIA -->
+  <section class="tab" id="tab-media">
+    <div class="card">
+      <h2>Apni images aur videos upload karein</h2>
+      <p class="muted">Files aapke device se load hongi. Page band karne par ye reset ho jaayengi.</p>
+      <div class="row">
+        <input type="file" id="imgInput" accept="image/*" multiple>
+      </div>
+      <div class="row">
+        <input type="file" id="vidInput" accept="video/*" multiple>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Gallery</h2>
+      <div class="grid" id="gallery"><span class="muted">Abhi koi file nahi hai.</span></div>
+    </div>
+    <div class="card">
+      <h2>YouTube links</h2>
+      <div class="row">
+        <input type="url" id="ytUrl" placeholder="YouTube link paste karein" style="flex:1;min-width:200px">
+        <button class="btn" id="ytAdd">Add</button>
+      </div>
+      <div id="ytList"></div>
+    </div>
+  </section>
+</main>
+
+<div class="alert-box" id="alertBox"><div id="alertText"></div><button class="btn" id="alertOk">Theek hai</button></div>
+
+<script>
+(function(){
+  // ---------- helpers ----------
+  var $ = function(id){ return document.getElementById(id); };
+  var D2R = Math.PI/180, R2D = 180/Math.PI;
+  function pad(n){ return (n<10?"0":"")+n; }
+  function fmt(d){ return pad(d.getHours())+":"+pad(d.getMinutes()); }
+  function store(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function load(k,def){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
+  function norm(x){ x=x%360; return x<0?x+360:x; }
+  function normH(h){ h=h%24; return h<0?h+24:h; }
+
+  // ---------- tabs ----------
+  var navBtns = document.querySelectorAll("nav button");
+  for (var i=0;i<navBtns.length;i++){
+    navBtns[i].addEventListener("click", function(){
+      for (var j=0;j<navBtns.length;j++) navBtns[j].classList.remove("active");
+      this.classList.add("active");
+      var t = this.getAttribute("data-tab");
+      var secs = document.querySelectorAll("section.tab");
+      for (var k=0;k<secs.length;k++) secs[k].classList.remove("show");
+      $("tab-"+t).classList.add("show");
+      window.scrollTo(0,0);
+    });
+  }
+
+  // ---------- prayer time calculation (MWL: Fajr 18, Isha 17, Asr Shafi) ----------
+  function prayerTimes(date, lat, lng, tz){
+    // Shia (Jafari): Fajr 16 deg, Isha 14 deg | Sunni (MWL): Fajr 18 deg, Isha 17 deg
+    var fa = (METHOD==="shia") ? -16 : -18;
+    var ia = (METHOD==="shia") ? -14 : -17;
+    var y=date.getFullYear(), m=date.getMonth()+1, d=date.getDate();
+    var a=Math.floor((14-m)/12), yy=y+4800-a, mm=m+12*a-3;
+    var JDN = d + Math.floor((153*mm+2)/5) + 365*yy + Math.floor(yy/4) - Math.floor(yy/100) + Math.floor(yy/400) - 32045;
+    var D = JDN - 2451545.0;
+    var g = norm(357.529 + 0.98560028*D);
+    var q = norm(280.459 + 0.98564736*D);
+    var L = norm(q + 1.915*Math.sin(g*D2R) + 0.020*Math.sin(2*g*D2R));
+    var e = (23.439 - 0.00000036*D)*D2R;
+    var Lr = L*D2R;
+    var RA = Math.atan2(Math.cos(e)*Math.sin(Lr), Math.cos(Lr))*R2D; // degrees
+    var decl = Math.asin(Math.sin(e)*Math.sin(Lr));
+    var eqt = (q/15) - (RA/15); // hours
+    if (eqt > 12) eqt -= 24; if (eqt < -12) eqt += 24;
+    var noon = 12 + tz - lng/15 - eqt;
+    var latR = lat*D2R;
+    function H(alt){
+      var c = (Math.sin(alt*D2R) - Math.sin(latR)*Math.sin(decl)) / (Math.cos(latR)*Math.cos(decl));
+      if (c>1) c=1; if (c<-1) c=-1;
+      return Math.acos(c)*R2D/15;
+    }
+    var asrAlt = Math.atan(1/(1+Math.tan(Math.abs(latR-decl))))*R2D;
+    var base = new Date(y, m-1, d, 0, 0, 0);
+    function T(h){ return new Date(base.getTime() + normH(h)*3600000); }
+    return {
+      Fajr: T(noon - H(fa)),
+      Sunrise: T(noon - H(-0.833)),
+      Dhuhr: T(noon + 1/60),
+      Asr: T(noon + H(asrAlt)),
+      Maghrib: T(noon + H(-0.833)),
+      Isha: T(noon + H(ia))
+    };
+  }
+  var NAMES = [["Fajr","Fajr"],["Sunrise","Sunrise"],["Dhuhr","Zohar"],["Asr","Asr"],["Maghrib","Maghrib"],["Isha","Isha"]];
+  var METHOD = load("ia_method", "shia");
+  var place = {lat:24.8607, lng:67.0011, name:"Karachi (default)"};
+  var times = null;
+
+  function renderTimes(){
+    var now = new Date();
+    times = prayerTimes(now, place.lat, place.lng, -now.getTimezoneOffset()/60);
+    var html = "";
+    var nextKey=null, nextDate=null;
+    for (var i=0;i<NAMES.length;i++){
+      var key=NAMES[i][0];
+      var t = times[key];
+      var isNext = false;
+      if (!nextDate && t.getTime() > now.getTime()){ nextKey=key; nextDate=t; isNext=true; }
+      html += '<tr class="'+(isNext?"next":"")+'"><td>'+NAMES[i][1]+'</td><td class="r">'+fmt(t)+'</td></tr>';
+    }
+    if (!nextDate){
+      // after Isha: next Fajr is tomorrow
+      var tm = new Date(now.getTime()+86400000);
+      var tt = prayerTimes(tm, place.lat, place.lng, -tm.getTimezoneOffset()/60);
+      nextKey="Fajr"; nextDate=tt.Fajr;
+    }
+    $("ptable").innerHTML = html;
+    var nm = {Fajr:"Fajr",Dhuhr:"Zohar",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha",Sunrise:"Sunrise"};
+    $("nextName").textContent = (nm[nextKey]||nextKey)+" - "+fmt(nextDate);
+    $("loc").textContent = "Location: " + place.name;
+    $("today").textContent = now.toDateString();
+    renderPrayerAlarms();
+  }
+  function tickCountdown(){
+    if (!nextDateGlobal()) return;
+    var diff = nextDateGlobal().getTime() - Date.now();
+    if (diff<0){ renderTimes(); return; }
+    var h=Math.floor(diff/3600000), m=Math.floor(diff%3600000/60000), s=Math.floor(diff%60000/1000);
+    $("countdown").textContent = "Baaki waqt: "+pad(h)+":"+pad(m)+":"+pad(s);
+  }
+  function nextDateGlobal(){
+    var now = Date.now();
+    if (!times) return null;
+    for (var i=0;i<NAMES.length;i++){ if (times[NAMES[i][0]].getTime() > now) return times[NAMES[i][0]]; }
+    var tm = new Date(now+86400000);
+    return prayerTimes(tm, place.lat, place.lng, -tm.getTimezoneOffset()/60).Fajr;
+  }
+
+  $("geoBtn").addEventListener("click", function(){
+    if (!navigator.geolocation){ alert("Location support nahi hai"); return; }
+    navigator.geolocation.getCurrentPosition(function(p){
+      place = {lat:p.coords.latitude, lng:p.coords.longitude, name:"Aapki location"};
+      renderTimes();
+    }, function(){
+      alert("Location nahi mili. Default city use ho rahi hai.");
+    }, {timeout:8000});
+  });
+
+  $("methodSel").value = METHOD;
+  $("methodSel").addEventListener("change", function(){
+    METHOD = this.value; store("ia_method", METHOD); renderTimes();
+  });
+
+  // ---------- alarms ----------
+  var audioCtx = null;
+  var soundOn = load("ia_sound", false);
+  function beep(){
+    try{
+      audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+      for (var i=0;i<3;i++){
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+        var st = audioCtx.currentTime + i*0.5;
+        g.gain.setValueAtTime(0.3, st); g.gain.exponentialRampToValueAtTime(0.001, st+0.4);
+        o.start(st); o.stop(st+0.45);
+      }
+    }catch(e){}
+  }
+  function showAlert(text){
+    beep();
+    $("alertText").textContent = text;
+    $("alertBox").style.display = "block";
+    try{ if (window.Notification && Notification.permission==="granted") new Notification(text); }catch(e){}
+  }
+  $("alertOk").addEventListener("click", function(){ $("alertBox").style.display="none"; });
+  $("soundBtn").addEventListener("click", function(){
+    soundOn = true; store("ia_sound", true); beep();
+    try{ if (window.Notification && Notification.permission==="default") Notification.requestPermission(); }catch(e){}
+    $("soundBtn").textContent = "Sound on hai";
+  });
+  $("testBtn").addEventListener("click", function(){ beep(); });
+  if (soundOn) $("soundBtn").textContent = "Sound on hai";
+
+  var prayerCfg = load("ia_prayer", {Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true});
+  var custom = load("ia_custom", []);
+  var fired = {};
+
+  function renderPrayerAlarms(){
+    var html = "";
+    var keys = [["Fajr","Fajr"],["Dhuhr","Zohar"],["Asr","Asr"],["Maghrib","Maghrib"],["Isha","Isha"]];
+    for (var i=0;i<keys.length;i++){
+      var k=keys[i][0];
+      var t = times ? fmt(times[k]) : "";
+      html += '<div class="toggle"><span>'+keys[i][1]+' <span class="muted">'+t+'</span></span>'+
+        '<input type="checkbox" data-p="'+k+'" '+(prayerCfg[k]?"checked":"")+'></div>';
+    }
+    $("prayerAlarms").innerHTML = html;
+    var cbs = $("prayerAlarms").querySelectorAll("input[type=checkbox]");
+    for (var j=0;j<cbs.length;j++){
+      cbs[j].addEventListener("change", function(){
+        prayerCfg[this.getAttribute("data-p")] = this.checked;
+        store("ia_prayer", prayerCfg);
+      });
+    }
+  }
+  function renderCustom(){
+    if (!custom.length){ $("customList").innerHTML = '<p class="muted">Koi custom alarm nahi hai.</p>'; return; }
+    var html = "";
+    for (var i=0;i<custom.length;i++){
+      html += '<div class="toggle"><span><b>'+custom[i].time+'</b> '+(custom[i].label||"")+'</span>'+
+        '<button class="btn del" data-i="'+i+'">Delete</button></div>';
+    }
+    $("customList").innerHTML = html;
+    var btns = $("customList").querySelectorAll("button[data-i]");
+    for (var j=0;j<btns.length;j++){
+      btns[j].addEventListener("click", function(){
+        custom.splice(parseInt(this.getAttribute("data-i"),10),1);
+        store("ia_custom", custom); renderCustom();
+      });
+    }
+  }
+  $("addAlarm").addEventListener("click", function(){
+    var t = $("newTime").value;
+    if (!t){ alert("Time chunein"); return; }
+    custom.push({time:t, label:$("newLabel").value.trim()});
+    store("ia_custom", custom);
+    $("newTime").value=""; $("newLabel").value="";
+    renderCustom();
+  });
+
+  function checkAlarms(){
+    var now = new Date();
+    var hm = pad(now.getHours())+":"+pad(now.getMinutes());
+    var dayKey = now.toDateString();
+    if (times){
+      var keys = ["Fajr","Dhuhr","Asr","Maghrib","Isha"];
+      for (var i=0;i<keys.length;i++){
+        var k=keys[i];
+        var id = dayKey+"|"+k;
+        if (prayerCfg[k] && fmt(times[k])===hm && !fired[id]){
+          fired[id]=true;
+          if (soundOn) showAlert("Namaz ka waqt: "+(k==="Dhuhr"?"Zohar":k));
+        }
+      }
+    }
+    for (var j=0;j<custom.length;j++){
+      var cid = dayKey+"|c"+j+custom[j].time;
+      if (custom[j].time===hm && !fired[cid]){
+        fired[cid]=true;
+        if (soundOn) showAlert("Alarm: "+(custom[j].label||custom[j].time));
+      }
+    }
+  }
+
+  // ---------- quran (Arabic text + English meaning) ----------
+  var SURAHS = [
+    {name:"Al-Fatiha (1)", ar:"بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\nٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ\nٱلرَّحْمَٰنِ ٱلرَّحِيمِ\nمَٰلِكِ يَوْمِ ٱلدِّينِ\nإِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ\nٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ\nصِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ",
+     ru:"Shuru Allah ke naam se jo bada meherban aur nihayat rehm wala hai. Tamam tareef Allah ke liye hai jo sare jahanon ka Rabb hai. Bada meherban, nihayat rehm wala. Roz-e-jaza ka malik. Hum tere hi ibadat karte hain aur tujhse hi madad maangte hain. Hume seedhe raste par chala. Un logon ke raste par jin par tera inaam hua, na un ke raste par jin par tera ghazab hua aur na gumrahon ke.",
+     en:"In the name of Allah, the Most Gracious, the Most Merciful. All praise is for Allah, Lord of the worlds. The Most Gracious, the Most Merciful. Master of the Day of Judgment. You alone we worship, and You alone we ask for help. Guide us to the straight path, the path of those You have blessed, not of those who earned anger or of those who went astray."},
+    {name:"Al-Ikhlas (112)", ar:"قُلْ هُوَ ٱللَّهُ أَحَدٌ\nٱللَّهُ ٱلصَّمَدُ\nلَمْ يَلِدْ وَلَمْ يُولَدْ\nوَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌ",
+     ru:"Kaho: Wo Allah ek hai. Allah be-niyaz hai. Na us se koi paida hua, aur na wo kisi se paida hua. Aur us ke barabar koi nahi.",
+     en:"Say, He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is born. Nor is there to Him any equivalent."},
+    {name:"Al-Falaq (113)", ar:"قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ\nمِن شَرِّ مَا خَلَقَ\nوَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ\nوَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلْعُقَدِ\nوَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+     ru:"Kaho: Main subah ke Rabb ki panah maangta hoon, har us cheez ke shar se jo us ne paida ki. Aur andhere ke shar se jab wo chha jaye, aur ganthon mein phoonk marne waliyon ke shar se, aur hasad karne wale ke shar se jab wo hasad kare.",
+     en:"Say, I seek refuge in the Lord of daybreak, from the evil of what He created, from the evil of darkness when it settles, from the evil of those who blow on knots, and from the evil of an envier when he envies."},
+    {name:"An-Nas (114)", ar:"قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ\nمَلِكِ ٱلنَّاسِ\nإِلَٰهِ ٱلنَّاسِ\nمِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ\nٱلَّذِي يُوَسْوِسُ فِي صُدُورِ ٱلنَّاسِ\nمِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+     ru:"Kaho: Main logon ke Rabb ki panah maangta hoon, logon ke malik ki, logon ke mabood ki, waswasa dalne wale chhup jaane wale ke shar se, jo logon ke seenon mein wasawas dalta hai, jinnon mein se ho ya insanon mein se.",
+     en:"Say, I seek refuge in the Lord of mankind, the King of mankind, the God of mankind, from the evil of the whisperer who withdraws, who whispers in the hearts of mankind, from among jinn and mankind."}
+  ];
+  var sel = $("surahSel");
+  for (var s=0;s<SURAHS.length;s++){
+    var opt = document.createElement("option"); opt.value=s; opt.textContent=SURAHS[s].name; sel.appendChild(opt);
+  }
+  function showSurah(){
+    var x = SURAHS[parseInt(sel.value,10)];
+    var lines = x.ar.split("\n").map(function(l){ return '<div>'+l+'</div>'; }).join("");
+    $("surahView").innerHTML = '<h2>'+x.name+'</h2><div class="arabic">'+lines+'</div><div class="trans"><b>Roman Urdu:</b> '+x.ru+'</div><div class="trans"><b>English:</b> '+x.en+'</div>';
+  }
+  sel.addEventListener("change", showSurah);
+  showSurah();
+
+  // ---------- hadees ----------
+  var HADEES = [
+    {t:"Apne bhai ke saamne muskurana bhi sadqa hai.", s:"Tirmizi"},
+    {t:"Namaz ka awwal waqt Allah ki raza ka waqt hai.", s:"Tirmizi (Shia aur Sunni, dono mein mashhoor)"},
+    {t:"Talab-e-ilm har Musalman par farz hai.", s:"Al-Kafi (Imam Jafar Sadiq a.s. se, Kitab al-Ilm)"},
+    {t:"Jisne apne nafs ko pehchana, us ne apne Rabb ko pehchana.", s:"Ghurar al-Hikam (Imam Ali a.s. se, mafhoom ke tor par)"}
+  ];
+  var hl = "";
+  for (var h=0;h<HADEES.length;h++){
+    hl += '<div class="trans" style="border-top:none;margin-top:0;padding:10px 0;border-bottom:1px solid var(--line)"><div>'+HADEES[h].t+'</div><div class="muted">— '+HADEES[h].s+'</div></div>';
+  }
+  $("hadeesList").innerHTML = hl;
+
+  // ---------- media ----------
+  var gallery = $("gallery");
+  var galleryEmpty = true;
+  function addMedia(file){
+    var url = URL.createObjectURL(file);
+    if (galleryEmpty){ gallery.innerHTML=""; galleryEmpty=false; }
+    var el = document.createElement(file.type.indexOf("video")===0 ? "video" : "img");
+    el.src = url;
+    if (el.tagName==="VIDEO"){ el.controls = true; el.preload = "metadata"; }
+    else el.alt = file.name;
+    gallery.appendChild(el);
+  }
+  $("imgInput").addEventListener("change", function(){ for (var i=0;i<this.files.length;i++) addMedia(this.files[i]); this.value=""; });
+  $("vidInput").addEventListener("change", function(){ for (var i=0;i<this.files.length;i++) addMedia(this.files[i]); this.value=""; });
+
+  var yt = load("ia_yt", []);
+  function renderYt(){
+    if (!yt.length){ $("ytList").innerHTML=""; return; }
+    var html="";
+    for (var i=0;i<yt.length;i++){
+      html += '<div class="toggle"><a class="link" href="'+yt[i].replace(/"/g,"")+'" target="_blank" rel="noopener">'+yt[i]+'</a>'+
+        '<button class="btn del" data-i="'+i+'">Delete</button></div>';
+    }
+    $("ytList").innerHTML = html;
+    var btns = $("ytList").querySelectorAll("button[data-i]");
+    for (var j=0;j<btns.length;j++){
+      btns[j].addEventListener("click", function(){
+        yt.splice(parseInt(this.getAttribute("data-i"),10),1);
+        store("ia_yt", yt); renderYt();
+      });
+    }
+  }
+  $("ytAdd").addEventListener("click", function(){
+    var u = $("ytUrl").value.trim();
+    if (!/^https?:\/\//.test(u)){ alert("Sahi link daalein (https://...)"); return; }
+    yt.push(u); store("ia_yt", yt); $("ytUrl").value=""; renderYt();
+  });
+  renderYt();
+
+  // ---------- Google Sheet se data (optional) ----------
+  // Har tab ka "Publish to web > CSV" wala link yahan paste karein. Khali chhodne par built-in content chalega.
+  var CONFIG = {
+    hadees: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTX3t7QgEYXVMqBZh-cijjefYA4H07C49beck-SG7XAoacShXVK1zTjRN88EeLbMA/pub?single=true&output=csv&gid=391258706",
+    quran: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTX3t7QgEYXVMqBZh-cijjefYA4H07C49beck-SG7XAoacShXVK1zTjRN88EeLbMA/pub?single=true&output=csv&gid=917829770",
+    photos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTX3t7QgEYXVMqBZh-cijjefYA4H07C49beck-SG7XAoacShXVK1zTjRN88EeLbMA/pub?single=true&output=csv&gid=1494251439"
+  };
+  function parseCsv(text){
+    var rows=[], row=[], cell="", q=false;
+    for (var i=0;i<text.length;i++){
+      var c=text.charAt(i);
+      if (q){
+        if (c==='"'){ if (text.charAt(i+1)==='"'){ cell+='"'; i++; } else q=false; }
+        else cell+=c;
+      } else {
+        if (c==='"') q=true;
+        else if (c===','){ row.push(cell); cell=""; }
+        else if (c==='\n'){ row.push(cell); rows.push(row); row=[]; cell=""; }
+        else if (c!=='\r') cell+=c;
+      }
+    }
+    if (cell!=="" || row.length){ row.push(cell); rows.push(row); }
+    if (!rows.length) return [];
+    var head = rows[0].map(function(h){ return h.trim().toLowerCase(); });
+    return rows.slice(1).filter(function(r){ return r.join("").trim()!==""; }).map(function(r){
+      var o={}; for (var j=0;j<head.length;j++) o[head[j]] = (r[j]||"").trim(); return o;
+    });
+  }
+  function fetchSheet(url){
+    return fetch(url, {cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error("sheet"); return r.text(); }).then(parseCsv);
+  }
+  function driveImg(u){
+    var m = /\/d\/([^\/]+)/.exec(u) || /[?&]id=([^&]+)/.exec(u);
+    return m ? "https://drive.google.com/thumbnail?sz=w1000&id=" + m[1] : u;
+  }
+  function renderHadeesList(){
+    var hl="";
+    for (var h=0;h<HADEES.length;h++){
+      hl += '<div class="trans" style="border-top:none;margin-top:0;padding:10px 0;border-bottom:1px solid var(--line)"><div>'+HADEES[h].t+'</div><div class="muted">— '+HADEES[h].s+'</div></div>';
+    }
+    $("hadeesList").innerHTML = hl;
+  }
+  function fillSurahSelect(){
+    sel.innerHTML = "";
+    for (var s=0;s<SURAHS.length;s++){
+      var opt = document.createElement("option"); opt.value=s; opt.textContent=SURAHS[s].name; sel.appendChild(opt);
+    }
+    showSurah();
+  }
+  function embedVideo(u){
+    var y = /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([\w-]{6,})/.exec(u);
+    if (y) return "https://www.youtube.com/embed/" + y[1];
+    var d = /drive\.google\.com\/file\/d\/([^\/?]+)/.exec(u);
+    if (d) return "https://drive.google.com/file/d/" + d[1] + "/preview";
+    return "";
+  }
+  var jobs = [];
+  if (CONFIG.hadees) jobs.push(fetchSheet(CONFIG.hadees).then(function(rows){
+    var list = rows.filter(function(r){ return r.text && (r.active||"yes").toLowerCase()!=="no"; })
+                   .map(function(r){ return {t:r.text, s:r.source||""}; });
+    if (list.length){ HADEES = list; renderHadeesList(); }
+  }).catch(function(){}));
+  if (CONFIG.quran) jobs.push(fetchSheet(CONFIG.quran).then(function(rows){
+    var list = rows.filter(function(r){ return r.name && r.arabic; })
+                   .map(function(r){ return {name:r.name, ar:r.arabic, ru:r.roman_urdu||"", en:r.english||""}; });
+    if (list.length){ SURAHS = list; fillSurahSelect(); }
+  }).catch(function(){}));
+  if (CONFIG.photos) jobs.push(fetchSheet(CONFIG.photos).then(function(rows){
+    rows.forEach(function(r){
+      if (!r.link) return;
+      if (galleryEmpty){ gallery.innerHTML=""; galleryEmpty=false; }
+      var isVid = (r.type||"").toLowerCase()==="video";
+      var emb = isVid ? embedVideo(r.link) : "";
+      var el;
+      if (emb){
+        el = document.createElement("iframe");
+        el.src = emb; el.style.cssText = "width:100%;height:200px;border:0;border-radius:10px";
+        el.setAttribute("allow","autoplay; encrypted-media; fullscreen"); el.setAttribute("allowfullscreen","");
+      } else {
+        el = document.createElement(isVid ? "video" : "img");
+        el.src = isVid ? r.link : driveImg(r.link);
+        if (isVid){ el.controls = true; el.preload = "metadata"; } else el.alt = r.title || "";
+      }
+      gallery.appendChild(el);
+    });
+  }).catch(function(){}));
+
+  // ---------- start ----------
+  renderTimes();
+  renderCustom();
+  setInterval(function(){ tickCountdown(); checkAlarms(); }, 1000);
+  setInterval(function(){ if (times && Date.now() > times.Isha.getTime()+60000) renderTimes(); }, 60000);
+  tickCountdown();
+})();
+</script>
+</body>
+</html>
