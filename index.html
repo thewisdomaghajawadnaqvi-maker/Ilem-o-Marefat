@@ -391,7 +391,7 @@ a.link{color:var(--accent)}
   }
   function showSurah(){
     var x = SURAHS[parseInt(sel.value,10)];
-    var lines = x.ar.split("\n").map(function(l){ return '<div>'+l+'</div>'; }).join("");
+    var lines = x.ar.split(/\n|\|/).filter(function(l){ return l.trim()!==""; }).map(function(l){ return '<div>'+l.trim()+'</div>'; }).join("");
     $("surahView").innerHTML = '<h2>'+x.name+'</h2><div class="arabic">'+lines+'</div><div class="trans"><b>Roman Urdu:</b> '+x.ru+'</div><div class="trans"><b>English:</b> '+x.en+'</div>';
   }
   sel.addEventListener("change", showSurah);
@@ -514,7 +514,12 @@ a.link{color:var(--accent)}
   if (CONFIG.quran) jobs.push(fetchSheet(CONFIG.quran).then(function(rows){
     var list = rows.filter(function(r){ return r.name && r.arabic; })
                    .map(function(r){ return {name:r.name, ar:r.arabic, ru:r.roman_urdu||"", en:r.english||""}; });
-    if (list.length){ SURAHS = list; fillSurahSelect(); }
+    if (list.length){
+      var names = list.map(function(x){ return x.name; });
+      var merged = SURAHS.map(function(x){ var i = names.indexOf(x.name); return i>-1 ? list[i] : x; });
+      list.forEach(function(x){ if (!SURAHS.some(function(y){ return y.name===x.name; })) merged.push(x); });
+      SURAHS = merged; fillSurahSelect();
+    }
   }).catch(function(){}));
   if (CONFIG.photos) jobs.push(fetchSheet(CONFIG.photos).then(function(rows){
     rows.forEach(function(r){
